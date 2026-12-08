@@ -138,6 +138,54 @@ table.data td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--gri
 table.data th:first-child,table.data td:first-child{text-align:left}
 details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
 
+
+/* live statistics strips */
+.stath{display:flex;align-items:baseline;gap:10px;margin:30px 0 0;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.stath:after{content:"";flex:1;border-top:1px solid var(--line);transform:translateY(-3px)}
+.stats{display:grid;gap:14px;margin:14px 0 8px}
+@media (min-width:860px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;background:var(--soft);display:flex;flex-direction:column}
+.stat .k{font:600 11px/1.35 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.stat .v{font:400 30px/1.12 var(--serif);margin:10px 0 4px;color:var(--ink);letter-spacing:-.01em}
+.stat .v small{font:13px/1.3 var(--sans);color:var(--ink3);letter-spacing:0}
+.stat .f{font:italic 14px/1.5 var(--serif);color:var(--ink);border-left:2px solid var(--ink3);padding:2px 0 2px 10px;margin:10px 0 12px}
+.stat .f sub,.stat .f sup,.math sub,.math sup{font-size:.72em}
+.stat p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0 0 8px}
+.stat p b{color:var(--ink);font-weight:600}
+.stat .as{font-size:12.5px;color:var(--ink3);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.stat .as a{color:var(--ink2);font-family:var(--mono);font-size:11.5px}
+.mini{display:grid;gap:4px;margin:8px 0 2px;font-size:13.5px}
+.mini>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px dotted var(--line);padding-bottom:3px}
+.mini>div>span:last-child{font:12.5px var(--mono);color:var(--ink);text-align:right;white-space:nowrap}
+.mini i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+.mini .hd{border:0;color:var(--ink3);font-size:11.5px}
+.mini .hd>span:last-child{color:var(--ink3);font-family:var(--sans);font-size:11.5px}
+.vd{display:grid;grid-template-columns:auto 1fr 44px;gap:6px 10px;align-items:center;font-size:13px;margin:8px 0 4px}
+.vd .b{height:10px;border-radius:0 4px 4px 0;background:var(--ink)}
+.vd .bt{background:var(--line);border-radius:0 4px 4px 0}
+.vd .pv{font:12.5px var(--mono);text-align:right}
+.stat.wide{grid-column:1/-1}
+.stat,.stats,.eqrow>*{min-width:0}
+.stat .f,.eqrow .math{overflow-wrap:anywhere}
+.eqrow .math{overflow-x:auto}
+@media (max-width:520px){.mini>div>span:last-child{white-space:normal}.stat .v{font-size:26px}}
+/* equations */
+.math{font:italic 19px/1.55 var(--serif);color:var(--ink)}
+.math .up{font-style:normal}
+.eqs{margin:22px 0 0;border-bottom:1px solid var(--line)}
+.eqrow{display:grid;grid-template-columns:40px 1fr;gap:6px 22px;border-top:1px solid var(--line);padding:18px 0}
+@media (min-width:860px){.eqrow{grid-template-columns:40px minmax(0,1.15fr) minmax(0,1fr)}}
+.eqrow .n{font:600 12px/2.4 var(--mono);color:var(--ink3)}
+.eqrow .lab{font:600 13px var(--sans);display:block;margin-bottom:4px;font-style:normal}
+.eqrow p{font-size:14px;color:var(--ink2);margin:0 0 6px;line-height:1.55}
+@media (max-width:859px){.eqrow p{grid-column:2}}
+table.params td:nth-child(2),table.params td:nth-child(4){text-align:left;color:var(--ink2)}
+table.params th:nth-child(2),table.params th:nth-child(4){text-align:left}
+table.params td:first-child{font:italic 15px var(--serif);white-space:nowrap}
+table.params td:nth-child(3){white-space:nowrap}
+table.params td:last-child,table.params th:last-child{text-align:left;color:var(--ink2)}
+.ov{text-decoration:overline;text-decoration-thickness:1px;text-underline-offset:0}
+
 /* assumptions */
 ol.assume{counter-reset:a;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
 ol.assume>li{counter-increment:a;border:1px solid var(--line);border-radius:14px;padding:16px 18px 6px 58px;position:relative}
@@ -191,6 +239,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
     <p class="note">Rounded to whole seats by largest remainder. "Other" is two or more races, American Indian, Pacific Islander and unknown. The bar under each class shows the share of women.</p>
   </div>
+  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stats" id="st1"></div>
 </section>
 
 <section id="threshold">
@@ -209,6 +259,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div class="card"><h3>Qualifiers per seat</h3><p class="sub" id="ratiosub">Median school; below 1 the lottery stops binding</p><svg id="ratio" viewBox="0 0 320 200"></svg></div>
     <div class="card"><h3>Schools where the lottery binds</h3><p class="sub" id="bindsub"></p><svg id="binds" viewBox="0 0 320 200"></svg></div>
   </div>
+  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stats" id="st2"></div>
 </section>
 
 <section id="funnel">
@@ -222,6 +274,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <p class="sub" id="clearsub"></p>
     <svg id="clear" viewBox="0 0 960 150"></svg>
   </div>
+  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stats" id="st3"></div>
 </section>
 
 <section id="tails">
@@ -235,6 +289,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <p id="tailnote" style="margin:14px 0 0;font-size:15px"></p>
     <p class="note">College Board 2025 test-takers. Skew-normal distributions fitted to each group's mean, spread and share at 1400+, and to the falloff from 1400 to 1500 and 1550 in Kane (2026). Applicant pools differ from test-takers; the simulation shifts these distributions to each school's pool (assumption 04).</p>
   </div>
+  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stats" id="st4"></div>
 </section>
 
 <section id="schools">
@@ -249,12 +305,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div class="legend"><span><i class="ring"></i>Actual</span><span><i class="dot" id="dlegdot"></i>Merit-first</span></div>
     <svg id="dumb" viewBox="0 0 960 420" role="img" aria-label="Actual and simulated shares by school"></svg>
   </div>
+  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stats" id="st5"></div>
 </section>
 
 <section id="stress">
   <span class="sec-n">06 — STRESS-TEST THE ASSUMPTIONS</span>
   <h2>Change any assumption</h2>
-  <p class="prose">The results rest on assumptions about data nobody publishes, chiefly the race mix and score distribution of each school's applicants. Every control below changes the model behind <em>every chart on this page</em>. The main specification is the default, and section 07 explains each assumption in detail.</p>
+  <p class="prose">The results rest on assumptions about data nobody publishes, chiefly the race mix and score distribution of each school's applicants. Every control below changes the model behind <em>every chart on this page</em>. The main specification is the default, section 07 writes the model out as equations, and section 08 explains each assumption in detail.</p>
   <div class="card">
     <div class="controls" id="controls">
       <div class="ctl"><h4>Applicant race mix <a href="#a2" class="muted">(02)</a></h4>
@@ -292,6 +350,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <svg id="spec" viewBox="0 0 960 430" role="img" aria-label="Specification curve"></svg>
     <p class="note">Every combination of the four discrete choices (3 applicant mixes × 2 offset settings × 2 distribution shapes × 3 tail models = 36 specifications), at the current threshold and with the current γ, tilt and fill settings. The dots below the chart mark which choices each specification uses; the ringed specification is the one selected above. Tail models only differ above 1460.</p>
   </div>
+  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stats" id="st6"></div>
 
   <div class="card">
     <h3>Does the model fit data it never saw?</h3>
@@ -305,8 +365,37 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 </section>
 
+<section id="model">
+  <span class="sec-n">07 — THE MODEL, FORMALLY</span>
+  <h2>Six equations</h2>
+  <p class="prose">Everything on this page comes from the six equations below, evaluated for every school j, race r and sex s. Values in <strong>bold</strong> are the ones currently in use and change with the controls above. The code is a few hundred lines of plain JavaScript (<a href="engine.js">engine.js</a>) and matches the original Python implementation to within 0.001 percentage points.</p>
+  <div class="eqs">
+    <div class="eqrow"><span class="n">(1)</span>
+      <div class="math"><span class="lab">Applicants</span>n<sub>jrs</sub> = N<sub>j</sub> · m<sub>jr</sub> · w<sub>js</sub></div>
+      <p>N<sub>j</sub> is the school's domestic applicant count (IPEDS). The race mix m<sub>jr</sub> is not published, so it is <em>assumed</em> to equal the entering class (<a href="#a2">08.02</a>). The sex split w<sub>js</sub> is IPEDS applicants by sex.</p></div>
+    <div class="eqrow"><span class="n">(2)</span>
+      <div class="math"><span class="lab">Scores</span>S ∣ j,r,s ~ SN(ξ<sub>rs</sub> + c<sub>j</sub> + δ<sub>r</sub>, ω<sub>rs</sub>, α<sub>rs</sub>)</div>
+      <p>A national skew-normal for each race × sex (location ξ, scale ω, skewness α, fitted to College Board 2025), shifted by a school constant c<sub>j</sub> and a race offset δ<sub>r</sub>. Current offsets: δ<sub>Asian</sub> = <b id="eqdA"></b>, δ<sub>Black</sub> = <b id="eqdB"></b>, δ<sub>Hispanic</sub> = <b id="eqdH"></b>, δ<sub>White</sub> = 0 (<a href="#a4">08.04</a>).</p></div>
+    <div class="eqrow"><span class="n">(3)</span>
+      <div class="math"><span class="lab">Pool strength pins c<sub>j</sub></span>Σ<sub>rs</sub> (n<sub>jrs</sub>/N<sub>j</sub>)(μ<sub>rs</sub> + c<sub>j</sub> + δ<sub>r</sub>) = ½(p25<sub>j</sub> + p75<sub>j</sub>) − γ(1 − K<sub>j</sub>/N<sub>j</sub>)</div>
+      <p>The applicant mean equals the enrolled SAT midpoint less a penalty that grows with the rejection rate. γ = <b id="eqg"></b> gives an Ivy-Plus applicant mean of <b id="eqgm"></b> (target 1374, Chetty, Deming &amp; Friedman). One equation, one unknown c<sub>j</sub> per school (<a href="#a3">08.03</a>).</p></div>
+    <div class="eqrow"><span class="n">(4)</span>
+      <div class="math"><span class="lab">Qualifiers</span>Q<sub>jrs</sub>(T) = n<sub>jrs</sub> · <span class="ov">F</span><sub>jrs</sub>(1460) · <span class="up">min</span>{1, <span class="ov">F</span><sup>nat</sup><sub>rs</sub>(T) / <span class="ov">F</span><sup>nat</sup><sub>rs</sub>(1460)}</div>
+      <p><span class="ov">F</span> is the survival function, Pr(S ≥ T). Up to 1460, Q = n · <span class="ov">F</span><sub>jrs</sub>(T) from (2). Above it, the pool at 1460 is thinned at the national conditional rate Pr(S ≥ T ∣ S ≥ 1460), which assumes the decision to apply is flat in score above 1460 (<a href="#a6">08.06</a>). T = <b id="eqT"></b>.</p></div>
+    <div class="eqrow"><span class="n">(5)</span>
+      <div class="math"><span class="lab">Admits</span>E[A<sub>jrs</sub>] = K<sub>j</sub> · Q<sub>jrs</sub> / Q<sub>j</sub> &nbsp;<span class="up">if</span>&nbsp; Q<sub>j</sub> ≥ K<sub>j</sub></div>
+      <p>A uniform lottery among qualifiers makes the expected class exactly proportional to the qualifier pool. If Q<sub>j</sub> &lt; K<sub>j</sub>, all qualifiers are admitted and the bar is lowered until the class fills (or the rest is drawn by lottery) (<a href="#a1">08.01</a>).</p></div>
+    <div class="eqrow"><span class="n">(6)</span>
+      <div class="math"><span class="lab">Aggregate</span>s<sub>r</sub> = Σ<sub>j</sub> Σ<sub>s</sub> E[A<sub>jrs</sub>] / Σ<sub>j</sub> K<sub>j</sub></div>
+      <p>Group shares across schools are admit-weighted, so a school with 3,000 seats counts three times as much as one with 1,000. The same weights are used for the actual class.</p></div>
+  </div>
+  <h3 style="margin-top:34px">Every parameter</h3>
+  <p class="sub">Calibrated parameters were chosen to hit the targets in the “Pinned by” column and nothing else; the validation tests in section 06 use data the calibration never saw.</p>
+  <div style="overflow-x:auto"><table class="data params" id="ptable"></table></div>
+</section>
+
 <section id="assumptions">
-  <span class="sec-n">07 — ASSUMPTIONS, IN DETAIL</span>
+  <span class="sec-n">08 — ASSUMPTIONS, IN DETAIL</span>
   <h2>What the model assumes, and how to break it</h2>
   <p class="prose">The simulation needs two things that elite universities do not publish: how many applicants of each race apply, and how their scores are distributed. Here is every assumption, where it comes from, and how it can be tested above.</p>
   <ol class="assume">

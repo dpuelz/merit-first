@@ -254,9 +254,10 @@
     $("flegend").innerHTML = G.map(g => `<span><i style="background:${col(g)}"></i>${g}</span>`).join("");
     const norm = c => { const t = G.reduce((s, g) => s + c[g], 0); const o = {}; G.forEach(g => (o[g] = c[g] / t)); return o; };
     const appT = G.reduce((s, g) => s + a.cnt.app[g], 0), qT = G.reduce((s, g) => s + a.cnt.qual[g], 0);
+    const rr = a.rows.filter(Boolean), wsh = st => { const o = {}; G.forEach(g => (o[g] = rr.reduce((t, r) => t + r.K / a.K * norm(r.cnt[st])[g], 0))); return o; };
     const rows = [
-      ["Applicants", norm(a.cnt.app), `${fmtN(appT)} domestic applicants`],
-      [`Score ≥ ${S.T}`, norm(a.cnt.qual), `${fmtN(qT)} qualifiers · ${(qT / a.K).toFixed(1)} per seat`],
+      ["Applicants", wsh("app"), `${fmtN(appT)} domestic applicants`],
+      [`Score ≥ ${S.T}`, wsh("qual"), `${fmtN(qT)} qualifiers · ${(qT / a.K).toFixed(1)} per seat`],
       ["Merit-first admits", a.sim, `${fmtN(a.K)} seats` + (a.binds === a.n ? " · by lottery" : a.binds ? ` · lottery at ${a.binds}/${a.n}` : " · filled by score")],
       ["Actual class", a.act, "fall 2024 entering class"]];
     const x0 = 150, x1 = 720, bh = 44, gap = 26;
@@ -388,6 +389,7 @@
       grp.addEventListener("pointerleave", hideTip);
       grp.addEventListener("click", () => { setScope(sel ? "ivy" : String(r.school.unitid)); });
     });
+    stats5(rows, g);
   }
 
   // ---------- 6. spec curve ----------
@@ -443,6 +445,7 @@
     const vals = res.map(r => r.v);
     $("specsub").textContent = `${g} share across 36 specifications: ${pct(Math.min(...vals))} to ${pct(Math.max(...vals))} (actual ${pct(actual)}). ` +
       (vals.every(v => v > actual) ? "Every specification is above the actual class." : vals.every(v => v < actual) ? "Every specification is below the actual class." : "");
+    stats6(res, g, actual);
   }
 
   // ---------- 6b. validation (static, from the paper) ----------
@@ -466,6 +469,213 @@
         Object.entries(v.alts).map(([k, a]) => trow(null, k, a[i].toFixed(1) + "%")).join("")));
       hit.addEventListener("pointerleave", hideTip);
     });
+  }
+
+  // ---------- live statistics ----------
+  const card = o => `<div class="stat${o.wide ? " wide" : ""}"><div class="k">${o.k}</div>${o.v != null ? `<div class="v">${o.v}</div>` : ""}${o.body || ""}` +
+    (o.f ? `<div class="f">${o.f}</div>` : "") + `<p><b>Why it matters.</b> ${o.why}</p><p class="as"><b>Assumes</b> ${o.as}</p></div>`;
+  const aref = n => `<a href="#a${n}">08.${String(n).padStart(2, "0")}</a>`;
+  const mini = (rows, hd) => `<div class="mini">${hd ? `<div class="hd"><span>${hd[0]}</span><span>${hd[1]}</span></div>` : ""}` +
+    rows.map(([g, l, v]) => `<div><span>${g ? `<i style="background:${col(g)}"></i>` : ""}${l}</span><span>${v}</span></div>`).join("") + "</div>";
+  const sgn = (x, d) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+  const tvd = (a, b) => 0.5 * G.reduce((s, g) => s + Math.abs(a[g] - b[g]), 0);
+  const normG = c => { const t = G.reduce((s, g) => s + c[g], 0); const o = {}; G.forEach(g => (o[g] = c[g] / t)); return o; };
+  const ratioAt = a => (a.n > 1 ? a.medRatio : a.ratio);
+
+  function stats1() {
+    const a = atT(), W = a.K, rows = a.rows.filter(Boolean);
+    const sd = g => Math.sqrt(rows.reduce((s, r) => {
+      if (!r.binds || r.Q <= 1) return s;
+      const p = r.sim[g], v = p * (1 - p) / r.K * Math.max(0, (r.Q - r.K) / (r.Q - 1));
+      return s + (r.K / W) ** 2 * v;
+    }, 0));
+    const gs = sh => 1 - G.reduce((s, g) => s + sh[g] ** 2, 0);
+    const d = tvd(a.sim, a.act), anyBind = rows.some(r => r.binds);
+    $("st1").innerHTML = card({ k: "Seats that change hands", v: `${Math.round(100 * d)} <small>of every 100</small>`,
+      f: "TVD = ½ Σ<sub>g</sub> | s<sub>g</sub><sup>merit</sup> − s<sub>g</sub><sup>actual</sup> |",
+      why: "Total variation distance: the fewest students you would have to swap between groups to turn one class into the other. One number for how far apart the two classes are, whichever groups gain or lose.",
+      as: `${aref(2)} applicants have the entering class's race mix. Under that assumption today's process takes no group out of proportion to its applicants, so the whole distance is the effect of the bar.` }) +
+      card({ k: "Lottery noise in one draw (1 SD)", body: anyBind ? mini(G.map(g => [g, g, `±${(100 * sd(g)).toFixed(2)} pts`])) : `<div class="v">0 <small>no lottery at this threshold</small></div>`,
+        f: "SD(s<sub>g</sub>) = √[ p(1−p)/K · (Q−K)/(Q−1) ], per school, admit-weighted",
+        why: "The class shown is an <em>expected</em> class. One actual lottery is a hypergeometric draw, and it lands within about this distance of the expectation, far less than the change itself. The shift comes from the rule, not from luck in the draw.",
+        as: `${aref(1)} a uniform lottery among qualifiers, run independently at each school.` }) +
+      card({ k: "Diversity index", v: `${gs(a.act).toFixed(2)} → ${gs(a.sim).toFixed(2)}`,
+        f: "D = 1 − Σ<sub>g</sub> s<sub>g</sub><sup>2</sup> &nbsp;(Gini–Simpson)",
+        why: "The chance that two randomly chosen admits belong to different groups. A class can be reshuffled a lot while D barely moves, so D separates how mixed a class is from which groups are in it.",
+        as: `${aref(7)} five categories. Mixing inside “Other” is invisible to D.` });
+  }
+
+  function stats2() {
+    const i = TS.indexOf(S.T), lo = Math.max(0, i - 1), hi = Math.min(TS.length - 1, i + 1);
+    const slope = g => (sweep[hi].sim[g] - sweep[lo].sim[g]) / (TS[hi] - TS[lo]) * 10;
+    const j0 = i < TS.length - 1 ? i : i - 1, A = sweep[j0], B = sweep[j0 + 1];
+    const half = g => { const r = A.cnt.qual[g] / B.cnt.qual[g]; return r > 1 ? 10 * Math.LN2 / Math.log(r) : Infinity; };
+    const single = sweep[0].n === 1;
+    const firstBelow = sweep.find(a => ratioAt(a) < 1);
+    let allBind = null; for (const a of sweep) { if (a.binds === a.n) allBind = a.T; else break; }
+    const a = atT();
+    $("st2").innerHTML = card({ k: "Change per +10 SAT points", body: mini(G5.map(g => [g, g, `${sgn(100 * slope(g), 2)} pts`]), ["at SAT " + S.T, "∂s / ∂T × 10"]),
+      f: "∂s<sub>g</sub>/∂T, central difference on the sweep",
+      why: "How hard the dial bites at the current setting. Where these numbers are large, a small disagreement about the right threshold becomes a large disagreement about the class.",
+      as: `${aref(6)} above 1460, each group's qualifier pool thins at its national upper-tail rate.` }) +
+      card({ k: "Points to halve each qualifier pool", body: mini(G.map(g => [g, g, isFinite(half(g)) ? `${Math.round(half(g))} pts` : "—"]), [`near SAT ${A.T}`, "half-distance"]),
+        f: "d ln(s<sub>A</sub>/s<sub>B</sub>) / dT = λ<sub>B</sub>(T) − λ<sub>A</sub>(T), &nbsp;λ = −d ln <span class='ov'>F</span> / dT",
+        why: "While the lottery binds, two groups' shares diverge at the difference of their tail hazard rates. The group whose pool halves fastest loses share fastest. This, not the gap in average scores, drives the sweep chart.",
+        as: `${aref(4)} applicant scores are shifted national distributions, and ${aref(6)} applying is flat in score above 1460.` }) +
+      card({ k: "Where the lottery stops binding", v: firstBelow ? `SAT ${firstBelow.T}` : `above 1590`,
+        body: mini([[null, single ? "Qualifiers per seat at " + S.T : "Median qualifiers per seat at " + S.T, ratioAt(a).toFixed(2) + "×"],
+          [null, single ? "Binds at every threshold up to" : "All schools bind up to", allBind ? "SAT " + allBind : "not even 1300"]]),
+        f: "Lottery binds at school j when Q<sub>j</sub>(T) ≥ K<sub>j</sub>",
+        why: `${single ? "Here" : "For the median school,"} the threshold at which qualifiers no longer fill the class. Below it the bar decides the class and chance decides who within it. Above it seats go to the highest scorers, and the rule becomes a pure ranking.`,
+        as: `${aref(3)} pool strength γ = ${S.opt.gamma}. Weaker pools (higher γ) stop binding at lower thresholds.` });
+  }
+
+  function stats3() {
+    const a = atT(), rows = a.rows.filter(Boolean), W = a.K;
+    const wavg = f => { const o = {}; G.forEach(g => (o[g] = rows.reduce((t, r) => t + r.K / W * f(r)[g], 0))); return o; };
+    const app = wavg(r => normG(r.cnt.app)), q = wavg(r => normG(r.cnt.qual));
+    const wtvd = (f1, f2) => rows.reduce((t, r) => t + r.K / W * tvd(f1(r), f2(r)), 0);
+    const appT = G.reduce((t, g) => t + a.cnt.app[g], 0), qT = G.reduce((t, g) => t + a.cnt.qual[g], 0);
+    const trs = G.map(g => `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;background:${col(g)}"></i>${g}</td><td>${pct(app[g])}</td><td>× ${(q[g] / app[g]).toFixed(2)}</td><td>= ${pct(q[g])}</td><td>${pct(a.sim[g])}</td></tr>`).join("");
+    const bind = rows.filter(r => r.binds), Kb = bind.reduce((t, r) => t + r.K, 0), Qb = bind.reduce((t, r) => t + r.Q, 0);
+    const allBind = bind.length === rows.length;
+    $("st3").innerHTML = card({ k: "The decomposition", wide: true,
+      body: `<div style="overflow-x:auto"><table class="data" style="max-width:660px"><thead><tr><th>Group</th><th>Applicants</th><th>Clears the bar vs. average</th><th>Qualifiers</th><th>Merit-first admits</th></tr></thead><tbody>${trs}</tbody></table></div>`,
+      f: "s<sub>jg</sub><sup>qual</sup> = s<sub>jg</sub><sup>app</sup> × r<sub>jg</sub> / r̄<sub>j</sub>, &nbsp;r<sub>jg</sub> = Pr(S ≥ T ∣ j, g), &nbsp;then admit-weighted over schools j",
+      why: `Every number in the class is the product of two numbers: who applies, and how often they clear the bar relative to everyone else at the same school. The first column is assumed (no elite school publishes it). The multiplier comes from the score model. ${allBind ? "The lottery binds at every school in view, so the last two columns are identical." : "The lottery does not bind everywhere, so where seats are filled by score the last two columns differ."}`,
+      as: `${aref(2)} for the applicant column and ${aref(4)}, ${aref(6)} for the multiplier.` }) +
+      card({ k: "Odds for a qualifier", v: bind.length ? `1 in ${(Qb / Kb).toFixed(1)}` : "certain",
+        f: "Pr(admit ∣ S ≥ T) = K / Q &nbsp;when Q ≥ K",
+        why: `Above the bar, every qualifier has the same chance, whether they score ${S.T} or 1600. That flat chance is what makes the expected class mirror the qualifier pool. A tiebreak that favored higher scores would move the class further in the direction of the sweep chart.`,
+        as: `${aref(1)} no further screening of qualifiers on grades, essays or score.` }) +
+      card({ k: "Where the movement happens", body: mini([[null, "Applicants → qualifiers (the bar)", `${(100 * wtvd(r => normG(r.cnt.app), r => normG(r.cnt.qual))).toFixed(1)} pts`],
+        [null, "Qualifiers → admits (the lottery)", `${(100 * wtvd(r => normG(r.cnt.qual), r => r.sim)).toFixed(1)} pts`],
+        [null, "Applicants → actual class", `${(100 * wtvd(r => normG(r.cnt.app), r => r.act)).toFixed(1)} pts`]], ["step, school by school", "TVD"]),
+        f: "E[s<sup>adm</sup>] = s<sup>qual</sup> &nbsp;under a binding uniform lottery",
+        why: "A fair lottery cannot change composition in expectation, so where it binds all of the movement comes from the bar. Movement in the lottery row means some schools fill seats by score instead. Under the main assumption the last row is zero by construction.",
+        as: `${aref(2)} applicant mix = entering class. Switch the applicant mix in section 06 and the last row stops being zero.` }) +
+      card({ k: "Admission rate by group", body: mini(G.map(g => [g, g, pct(a.cnt.adm[g] / a.cnt.app[g], 1)]).concat([[null, "All applicants", pct(a.K / appT, 1)]]), ["Pr(admit ∣ applied, group)", ""]),
+        f: "Pr(admit ∣ g) = Σ<sub>j</sub> E[A<sub>jg</sub>] / Σ<sub>j</sub> n<sub>jg</sub>",
+        why: "The rule seen from an applicant's side. Under the main specification today's admit rate is the same for every group, because applicants are assumed to mirror the class. Any spread in this column is therefore the rule's doing.",
+        as: `${aref(2)}. If some group actually applies in larger numbers than it enrolls, its true current admit rate is lower than average, and this comparison overstates its decline.` });
+  }
+
+  function natGroup(D, races, sx) {   // mean and SD of a mixture of national cells
+    const cells = []; races.forEach(r => (sx ? [sx] : ["Men", "Women"]).forEach(x => cells.push(D[r][x])));
+    const w = sx ? cells.map(c => c.n) : cells.map(() => 1), W = w.reduce((a, b) => a + b, 0);
+    const mu = cells.reduce((a, c, i) => a + w[i] * c.mean, 0) / W;
+    const v = cells.reduce((a, c, i) => a + w[i] * (c.sd ** 2 + (c.mean - mu) ** 2), 0) / W;
+    return { mu, sd: Math.sqrt(v), sf: t => cells.reduce((a, c, i) => a + w[i] * E.snSF(c)(t), 0) / W };
+  }
+  function stats4() {
+    const fam = S.opt.tail === "lower" ? "skewnormal" : S.opt.family === "normal" ? "normal" : "sn_tail", D = M.dists[fam];
+    const R = r => natGroup(D, [r]), A = R("Asian"), Wh = R("White"), Bl = R("Black"), Hi = R("Hispanic");
+    const pair = (x, y) => { const sp = Math.sqrt((x.sd ** 2 + y.sd ** 2) / 2); return { d: (x.mu - y.mu) / sp, r: x.sf(S.T) / y.sf(S.T), r12: x.sf(1200) / y.sf(1200) }; };
+    const p1 = pair(A, Wh), p2 = pair(Wh, Hi), p3 = pair(Wh, Bl);
+    const races = M.races.filter(r => D[r]), men = natGroup(D, races, "Men"), wom = natGroup(D, races, "Women");
+    const rows = [["Asian vs White", p1], ["White vs Hispanic", p2], ["White vs Black", p3]];
+    const N = M.dists.normal, SN = M.dists.sn_tail;
+    const rr = (Dx, a, b) => natGroup(Dx, [a]).sf(S.T) / natGroup(Dx, [b]).sf(S.T);
+    $("st4").innerHTML = card({ k: "Mean gap vs tail gap",
+      body: `<div class="mini"><div class="hd"><span>national test-takers</span><span>d &nbsp;·&nbsp; ratio at 1200 &nbsp;·&nbsp; at ${S.T}</span></div>` +
+        rows.map(([l, p]) => `<div><span>${l}</span><span>${p.d.toFixed(2)} · ${p.r12.toFixed(1)}× · <b>${p.r.toFixed(1)}×</b></span></div>`).join("") + "</div>",
+      f: "d = (μ<sub>A</sub> − μ<sub>B</sub>) / σ &nbsp;vs&nbsp; <span class='ov'>F</span><sub>A</sub>(T) / <span class='ov'>F</span><sub>B</sub>(T) &nbsp;≈ e<sup>d·z</sup> for normals",
+      why: "Cohen's d measures a gap in averages, in standard deviations. A gap that looks moderate as a d becomes a large ratio in the tail, because the ratio of two normal tails grows roughly exponentially in z, the number of SDs between the mean and the bar.",
+      as: `${aref(4)} national College Board distributions with the shape in use (${fam === "normal" ? "normal" : "skew-normal"}). Applicant pools are shifted versions of these.` }) +
+      card({ k: "Spread, not average: sex", body: mini([[null, "Mean, men − women", `${sgn(men.mu - wom.mu, 0)} pts`], [null, "SD ratio, men / women", `${(men.sd / wom.sd).toFixed(2)}`],
+        [null, `Ratio scoring ≥ ${S.T}, men / women`, `${(men.sf(S.T) / wom.sf(S.T)).toFixed(2)}×`], [null, "Ratio scoring ≥ 1000, men / women", `${(men.sf(1000) / wom.sf(1000)).toFixed(2)}×`]]),
+        f: "Var ratio σ<sub>M</sub><sup>2</sup>/σ<sub>W</sub><sup>2</sup> = " + ((men.sd / wom.sd) ** 2).toFixed(2),
+        why: "With nearly equal means, a wider distribution alone puts more of one group above any high bar, and the excess grows as the bar rises. This is why the women's share falls as the threshold rises, even though women are the majority of applicants.",
+        as: `${aref(4)} men's and women's spreads as reported by College Board, carried unchanged into each school's pool.` }) +
+      card({ k: "How much the shape matters", body: mini([[null, "Asian / White, skew-normal tail", rr(SN, "Asian", "White").toFixed(2) + "×"], [null, "Asian / White, normal", rr(N, "Asian", "White").toFixed(2) + "×"],
+        [null, "White / Black, skew-normal tail", rr(SN, "White", "Black").toFixed(1) + "×"], [null, "White / Black, normal", rr(N, "White", "Black").toFixed(1) + "×"]], [`share scoring ≥ ${S.T}`, "ratio"]),
+        f: "<span class='ov'>F</span> depends on skewness α, not just μ and σ",
+        why: "Above 1400 the published data are thin, so the parametric family partly decides the answer. The two shapes agree where the data are dense and diverge in the far tail. That is why the tail model is a stress-test control.",
+        as: `${aref(6)} skew-normals refit to College Board's 1400+ shares and Kane's 1500 and 1550 falloff.` });
+  }
+
+  function stats5(rows, g) {
+    const dl = rows.map(r => r.sim[g] - r.act[g]), agg = dl.reduce((a, b) => a + b, 0);
+    const same = dl.filter(x => Math.sign(x) === Math.sign(agg)).length;
+    const corr = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n;
+      let sxy = 0, sxx = 0, syy = 0; for (let k = 0; k < n; k++) { sxy += (x[k] - mx) * (y[k] - my); sxx += (x[k] - mx) ** 2; syy += (y[k] - my) ** 2; } return sxy / Math.sqrt(sxx * syy); };
+    const ar = rows.map(r => r.school.K / r.school.N), lq = rows.map(r => Math.log(r.ratio)), act0 = rows.map(r => r.act[g]);
+    const iMin = dl.indexOf(Math.min(...dl)), iMax = dl.indexOf(Math.max(...dl));
+    const sd = Math.sqrt(dl.reduce((a, x) => a + (x - agg / dl.length) ** 2, 0) / (dl.length - 1));
+    $("st5").innerHTML = card({ k: `Direction, ${g}`, v: `${same} <small>of ${rows.length} schools move ${agg >= 0 ? "up" : "down"}</small>`,
+      f: "sign( s<sub>j,g</sub><sup>merit</sup> − s<sub>j,g</sub><sup>actual</sup> )",
+      why: "If the aggregate change came from a few unusual schools, it would say little about the rule. A consistent sign across schools with very different pools means the result reflects the rule itself, not a handful of schools.",
+      as: `${aref(4)} the same national distributions and race offsets at every school. Only the level c<sub>j</sub> differs.` }) +
+      card({ k: `Spread of the change, ${g}`, body: mini([[null, "Smallest: " + rows[iMin].school.short, `${pts(dl[iMin])} pts`], [null, "Largest: " + rows[iMax].school.short, `${pts(dl[iMax])} pts`],
+        [null, "SD across schools", `${(100 * sd).toFixed(1)} pts`]]),
+        f: "Δ<sub>j</sub> = s<sub>j,g</sub><sup>merit</sup> − s<sub>j,g</sub><sup>actual</sup>",
+        why: "Schools differ in how far into the national tail their applicants reach, and in how different their current class is from a score-ranked one. Both show up as spread here.",
+        as: `${aref(3)} each school's pool is located by its own published SAT midpoint and admit rate.` }) +
+      card({ k: "What predicts the change?", body: mini([[null, "Admit rate", corr(ar, dl).toFixed(2)], [null, "ln(qualifiers per seat)", corr(lq, dl).toFixed(2)], [null, `Actual ${g} share`, corr(act0, dl).toFixed(2)]], [`Pearson r with Δ, n = ${rows.length}`, "r"]),
+        f: "r = cov(x, Δ) / (σ<sub>x</sub> σ<sub>Δ</sub>)",
+        why: (() => { const rc = corr(act0, dl); return (rc > 0.3 ? `Schools that already enroll more ${g === "Women" ? "women" : g + " students"} see larger ${agg >= 0 ? "gains" : "changes"} (r = ${rc.toFixed(2)}): the rule amplifies existing differences between schools rather than evening them out.`
+          : rc < -0.3 ? `Schools that currently enroll more ${g === "Women" ? "women" : g + " students"} move ${agg >= 0 ? "up less" : "down more"} (r = ${rc.toFixed(2)}): the rule pulls schools toward a common composition.`
+          : "The change is roughly unrelated to where each school starts.") + " Correlation with admit rate and qualifiers per seat shows how much selectivity itself matters. With few schools in view, treat these as descriptive."; })(),
+        as: `${aref(2)} each school's applicant mix equals its own entering class, so schools differ in where they start.` });
+  }
+
+  function stats6(res, g, actual) {
+    const vals = res.map(r => r.v), m = vals.reduce((a, b) => a + b) / vals.length, sst = vals.reduce((a, v) => a + (v - m) ** 2, 0);
+    const fac = [["mix", "Applicant mix"], ["dm", "Race offsets"], ["family", "Distribution shape"], ["tail", "Tail above 1460"]];
+    const ss = fac.map(([k]) => { const lv = {}; res.forEach(r => (lv[r[k]] = lv[r[k]] || []).push(r.v)); return Object.values(lv).reduce((a, l) => a + l.length * (l.reduce((x, y) => x + y) / l.length - m) ** 2, 0); });
+    const resid = Math.max(0, sst - ss.reduce((a, b) => a + b, 0));
+    const share = x => (sst > 1e-12 ? x / sst : 0);
+    const vd = `<div class="vd">` + fac.map(([, l], i) => `<span>${l}</span><div class="bt"><div class="b" style="width:${(100 * share(ss[i])).toFixed(1)}%"></div></div><span class="pv">${Math.round(100 * share(ss[i]))}%</span>`).join("") +
+      `<span>Interactions</span><div class="bt"><div class="b" style="width:${(100 * share(resid)).toFixed(1)}%;background:var(--ink3)"></div></div><span class="pv">${Math.round(100 * share(resid))}%</span></div>`;
+    // breakdown point: offset needed to restore the actual share
+    let bd;
+    if (["Asian", "Black", "Hispanic"].includes(g)) {
+      const set = scopeSchools();
+      const f = d => E.aggregate(runSet(set, S.T, Object.assign({}, S.opt, { delta: Object.assign({}, S.opt.delta, { [g]: d }) }))).sim[g] - actual;
+      let lo = -600, hi = 600, flo = f(lo), fhi = f(hi);
+      if (flo * fhi > 0) bd = mini([[null, `No δ<sub>${g}</sub> in ±600 restores ${pct(actual)}`, ""]]);
+      else {
+        for (let k = 0; k < 22; k++) { const mid = (lo + hi) / 2, fm = f(mid); if (fm * flo > 0) { lo = mid; flo = fm; } else hi = mid; }
+        const d = (lo + hi) / 2, cur = S.opt.delta[g];
+        bd = `<div class="v">${sgn(d - cur, 0)} <small>SAT points</small></div>` +
+          mini([[null, `δ<sub>${g}</sub> in use`, sgn(cur, 0)], [null, `δ<sub>${g}</sub> that restores ${pct(actual)}`, sgn(d, 0)]]);
+      }
+    } else bd = `<div class="v" style="font-size:20px">n/a <small>for ${g}</small></div><p style="margin-top:6px">${g === "White" ? "White is the reference group (δ = 0). Pick Asian, Black or Hispanic above." : "Offsets are by race. Pick Asian, Black or Hispanic above."}</p>`;
+    const mae = (a, b) => a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / a.length;
+    const vrow = (l, k) => [null, l, `${mae(k === "main" ? VAL.vY.main : VAL.vY.alts[k], VAL.vY.obs).toFixed(1)} · ${mae(k === "main" ? VAL.vH.main : VAL.vH.alts[k], VAL.vH.obs).toFixed(1)}`];
+    $("st6").innerHTML = card({ k: `Which assumption matters, ${g}`, body: vd,
+      f: "ANOVA on the 36 specifications: SS<sub>factor</sub> / SS<sub>total</sub>",
+      why: `The specification curve shows the range. This shows where the range comes from: the share of its variance explained by each of the four discrete choices (total SD ${(100 * Math.sqrt(sst / vals.length)).toFixed(1)} pts). An assumption that explains little variance is not worth arguing about.${S.T < 1460 ? " Tail models differ only above 1460." : ""}`,
+      as: "the four choices are crossed in a full factorial, so the main effects are orthogonal." }) +
+      card({ k: "Breakdown point", body: bd, f: "solve s<sub>g</sub>(δ<sub>g</sub>) = s<sub>g</sub><sup>actual</sup> &nbsp;for δ<sub>g</sub>",
+        why: `How far ${g} applicants' scores would have to move, relative to the calibrated offset, to erase the simulated change entirely, holding everything else at the current settings. For scale, an SAT standard deviation is about 200 points. A large required shift means the conclusion survives large errors in the calibration.`,
+        as: `${aref(4)} the offset is the one free parameter per group. It is calibrated, not observed.` }) +
+      card({ k: "Out-of-sample error", body: mini([vrow("Calibrated model", "main"), vrow("National gaps (δ = 0)", "National gaps"), vrow("Floor model", "Floor model")], ["mean absolute error, pts", "Yale · Harvard"]),
+        f: "MAE = (1/4) Σ<sub>g</sub> | model<sub>g</sub> − observed<sub>g</sub> |",
+        why: `The two benchmarks below were never used in fitting. The calibrated model misses by ${mae(VAL.vY.main, VAL.vY.obs).toFixed(1)} points per group at Yale and ${mae(VAL.vH.main, VAL.vH.obs).toFixed(1)} at Harvard, less than either simple alternative. This is the main evidence that the unobserved applicant pools are modelled reasonably well.`,
+        as: `${aref(5)} academic-index rankings, which include grades, are close proxies for score rankings.` });
+  }
+
+  function renderModel() {
+    const f = x => (x >= 0 ? "+" : "−") + Math.abs(Math.round(x));
+    $("eqdA").textContent = f(S.opt.delta.Asian); $("eqdB").textContent = f(S.opt.delta.Black); $("eqdH").textContent = f(S.opt.delta.Hispanic);
+    $("eqg").textContent = S.opt.gamma; $("eqT").textContent = S.T;
+    const t = s => (s.p25 + s.p75) / 2 - S.opt.gamma * (1 - s.K / s.N);
+    $("eqgm").textContent = Math.round(IVY.reduce((a, s) => a + s.N * t(s), 0) / IVY.reduce((a, s) => a + s.N, 0));
+    const cal = calDelta(S.opt.family), o = S.opt;
+    const tailName = { main: "Kane refit", lower: "baseline skew-normal (thin Asian tail)", upper: "Kane refit × Grossman gradient", shift: "none (shift model throughout)" }[o.tail];
+    const P = [
+      ["T", "Threshold", `<b>${S.T}</b>`, "UATX automatic admission (1460)", "who qualifies"],
+      ["γ", "Pool-strength slope", `<b>${o.gamma}</b>`, "Ivy-Plus applicant mean 1374 (Chetty, Deming & Friedman 2023)", "applicant mean, eq. 3"],
+      ["δ<sub>A</sub>, δ<sub>B</sub>, δ<sub>H</sub>", "Race offsets (Asian, Black, Hispanic)", `<b>${f(o.delta.Asian)}, ${f(o.delta.Black)}, ${f(o.delta.Hispanic)}</b>` + (["Asian", "Black", "Hispanic"].some(k => Math.abs(o.delta[k] - cal[k]) > 0.5) ? `<br><span style="color:var(--ink3)">calibrated ${f(cal.Asian)}, ${f(cal.Black)}, ${f(cal.Hispanic)}</span>` : ""),
+        "Race mix of Common App high scorers (SAT ≥ 1468) applying to the most selective colleges: 55.0% White, 29.0% Asian, 6.5% Hispanic, 2.1% Black (Avery, Shi & Magouirk 2025)", "eq. 2"],
+      ["ξ, ω, α", "National score shape, 8 races × 2 sexes", o.family === "normal" ? "<b>normal</b> (α = 0)" : "<b>skew-normal</b>", "College Board 2025 means, SDs, shares at 1400+", "eq. 2"],
+      ["<span class='ov'>F</span><sup>nat</sup>", "Upper-tail model", `<b>${tailName}</b>`, "College Board 1400+ shares; Kane (2026) 1500 and 1550 falloff; Grossman et al. ACT 34–36", "eq. 4 above 1460"],
+      ["τ", "Extra Asian tail tilt", `<b>${o.tilt.toFixed(2)}</b>`, "Sensitivity only (0 = none)", "eq. 4 above 1460"],
+      ["m<sub>jr</sub>", "Applicant race mix", `<b>${{ enrolled: "entering class", ca: "Common App tier", cdf: "Chetty et al. (Ivy-Plus)" }[o.mix]}</b>`, "IPEDS EF fall 2024 / Common App 2023–24 / CDF 2023", "eq. 1"],
+      ["N<sub>j</sub>, K<sub>j</sub>, p25, p75", "Applicants, admits, SAT quartiles", "data", "IPEDS ADM fall 2024, domestic", "eqs. 1, 3, 5"]];
+    $("ptable").innerHTML = `<thead><tr><th>Symbol</th><th>Meaning</th><th>Value now</th><th>Pinned by</th><th>Enters</th></tr></thead><tbody>` +
+      P.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
   }
 
   // ---------- controls ----------
@@ -527,6 +737,7 @@
     if (hashReady) writeHash();
     $("Tval").innerHTML = `${S.T} <small>ACT ${act(S.T)}</small>`;
     renderTiles(); renderWaffles(); renderSweep(); renderSmall(); renderFunnel(); renderTail(); renderDumb(); renderSpec();
+    stats1(); stats2(); stats3(); stats4(); renderModel();
   }
 
   let hashReady = false;
