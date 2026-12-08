@@ -12,23 +12,23 @@
 :root{
   color-scheme:light;
   --bg:#ffffff;--surface:#ffffff;--soft:#f5f5f4;--line:#e7e5e4;--grid:#efeeec;
-  --ink:#191919;--ink2:#5c5c5c;--ink3:#8a8a8a;
+  --ink:#191919;--ink2:#6b6b6b;--ink3:#6b6b6b;
   --Asian:#257de0;--White:#f47230;--Hispanic:#00b894;--Black:#f2a600;--Other:#ee7fac;--Women:#6a4ce2;
   --accent:#191919;
   --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --serif:var(--sans);
+  --mono:var(--sans);
 }
 @media (prefers-color-scheme:dark){:root{
   color-scheme:dark;
   --bg:#191919;--surface:#191919;--soft:#222221;--line:#333331;--grid:#292928;
-  --ink:#efefef;--ink2:#a8a8a8;--ink3:#7a7a7a;
+  --ink:#efefef;--ink2:#9a9a9a;--ink3:#9a9a9a;
   --Asian:#338ced;--White:#e76624;--Hispanic:#00a888;--Black:#d28e05;--Other:#e24d8b;--Women:#9887ef;
   --accent:#efefef;
 }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--sans)}
+body{font-variant-numeric:tabular-nums;margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans)}
 a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ink3)}
 a:hover{text-decoration-color:var(--ink)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
@@ -41,45 +41,45 @@ sub{font-size:.7em}
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
   backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:22px;height:60px}
-.brand{font:600 15px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;text-decoration:none}
-.brand span{color:var(--ink3);font-weight:500}
+.brand{font:600 16px/1 var(--sans);white-space:nowrap;text-decoration:none}
+.brand span{color:var(--ink3);font-weight:400}
 .tctl{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
-.tctl label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
-.tval{font:600 15px/1 var(--mono);min-width:118px;white-space:nowrap}
-.tval small{font-weight:500;color:var(--ink3);font-size:12px}
+.tctl label{font-size:13px;color:var(--ink2);white-space:nowrap}
+.tval{font:600 16px/1 var(--mono);min-width:118px;white-space:nowrap}
+.tval small{font-weight:400;color:var(--ink3);font-size:13px}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;min-width:80px;height:24px;margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--line)}
 input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent)}
 input[type=range]:focus-visible{outline:2px solid var(--Asian);outline-offset:2px;border-radius:4px}
-select{font:14px var(--sans);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 28px 6px 10px;
+select{font:13px var(--sans);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 28px 6px 10px;
   appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);
   background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer;max-width:220px}
-.chip{font:500 12px/1 var(--sans);padding:7px 10px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);text-decoration:none;white-space:nowrap}
-.chip.mod{border-color:var(--Women);color:var(--Women)}
+.chip{font:400 13px/1 var(--sans);padding:7px 10px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);text-decoration:none;white-space:nowrap}
+.chip.mod{border-color:var(--ink);color:var(--ink)}
 @media (max-width:760px){.bar .wrap{gap:12px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}.tctl{order:3;flex-basis:100%}.tctl label{display:none}.chip{display:none}}
 
 /* hero */
 header.hero{padding:72px 0 28px}
-.kicker{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
-h1{font:400 clamp(42px,7vw,76px)/1.02 var(--serif);letter-spacing:-.025em;margin:18px 0 18px}
-.lede{font-size:20px;line-height:1.55;color:var(--ink2);max-width:720px;margin:0}
+.kicker{font:600 13px/1 var(--sans);color:var(--ink2)}
+h1{font:600 clamp(36px,5.5vw,52px)/1.08 var(--sans);letter-spacing:-.02em;margin:18px 0 18px}
+.lede{font-size:18px;line-height:1.55;color:var(--ink2);max-width:720px;margin:0}
 .lede strong{color:var(--ink);font-weight:600}
-.byline{margin-top:22px;font-size:14px;color:var(--ink3)}
+.byline{margin-top:22px;font-size:13px;color:var(--ink3)}
 
 /* sections */
 section{padding:56px 0 8px}
-h2{font:400 clamp(28px,4vw,38px)/1.15 var(--serif);letter-spacing:-.015em;margin:0 0 14px}
-.sec-n{font:600 12px/1 var(--mono);color:var(--ink3);letter-spacing:.08em;display:block;margin-bottom:14px}
-h3{font:600 15px/1.3 var(--sans);margin:0 0 4px}
-.sub{font-size:14px;color:var(--ink2);margin:0 0 12px}
+h2{font:600 clamp(24px,3vw,28px)/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 14px}
+.sec-n{font:600 13px/1 var(--mono);color:var(--ink3);display:block;margin-bottom:14px}
+h3{font:600 16px/1.3 var(--sans);margin:0 0 4px}
+.sub{font-size:13px;color:var(--ink2);margin:0 0 12px}
 .card{border:1px solid var(--line);border-radius:16px;padding:22px 22px 16px;background:var(--surface);margin:22px 0}
 .row{display:grid;gap:18px}
 @media (min-width:860px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:repeat(3,1fr)}}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--soft);flex-wrap:wrap}
-.seg button{font:500 13px/1 var(--sans);color:var(--ink2);background:none;border:0;border-radius:7px;padding:7px 11px;cursor:pointer}
+.seg button{font:400 13px/1 var(--sans);color:var(--ink2);background:none;border:0;border-radius:7px;padding:7px 11px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .seg button:focus-visible{outline:2px solid var(--Asian)}
 .note{font-size:13px;color:var(--ink3);margin:10px 0 0}
@@ -95,9 +95,9 @@ h3{font:600 15px/1.3 var(--sans);margin:0 0 4px}
 .tile{background:var(--surface);padding:18px 18px 16px}
 .tile .lab{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:7px}
 .tile .lab i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.tile .big{font:400 34px/1.1 var(--serif);margin:8px 0 2px;letter-spacing:-.01em}
+.tile .big{font:600 24px/1.1 var(--serif);margin:8px 0 2px;}
 .tile .was{font-size:13px;color:var(--ink3)}
-.tile .delta{font:600 12px/1 var(--mono);margin-left:4px}
+.tile .delta{font:600 13px/1 var(--mono);margin-left:4px}
 
 /* waffles */
 .waffles{display:grid;gap:26px}
@@ -105,7 +105,7 @@ h3{font:600 15px/1.3 var(--sans);margin:0 0 4px}
 .waffle h3{display:flex;justify-content:space-between;align-items:baseline}
 .waffle h3 span{font-weight:400;font-size:13px;color:var(--ink3)}
 svg{display:block;width:100%;height:auto;overflow:visible}
-svg text{font-family:var(--sans);fill:var(--ink2);font-size:12px}
+svg text{font-family:var(--sans);fill:var(--ink2);font-size:13px}
 svg .ink{fill:var(--ink)}
 svg .muted{fill:var(--ink3)}
 svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
@@ -119,7 +119,7 @@ svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linej
 #tip b{font-weight:600}
 #tip .tr{display:flex;justify-content:space-between;gap:16px}
 #tip .tr i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
-#tip .tr span:last-child{font-family:var(--mono);font-size:12px}
+#tip .tr span:last-child{font-family:var(--mono);font-size:13px}
 
 /* controls */
 .controls{display:grid;gap:18px 28px}
@@ -128,60 +128,61 @@ svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linej
 .ctl p{font-size:13px;color:var(--ink2);margin:0 0 8px;line-height:1.5}
 .slider{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
 .slider output{font:600 13px var(--mono);color:var(--ink);text-align:right}
-.btn{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.btn{font:400 13px/1 var(--sans);padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--ink3)}
 .yours{display:grid;gap:10px;margin-top:6px}
 
-table.data{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
-table.data th{font-weight:600;text-align:right;color:var(--ink2);font-size:12px;letter-spacing:.04em;padding:8px 8px;border-bottom:1px solid var(--line)}
+table.data{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.data th{font-weight:600;text-align:right;color:var(--ink2);font-size:13px;padding:8px 8px;border-bottom:1px solid var(--line)}
 table.data td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
 table.data th:first-child,table.data td:first-child{text-align:left}
 details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
 
 
 /* live statistics strips */
-.stath{display:flex;align-items:baseline;gap:10px;margin:30px 0 0;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.stath{display:flex;align-items:baseline;gap:10px;margin:30px 0 0;font:600 13px/1 var(--mono);color:var(--ink3)}
 .stath:after{content:"";flex:1;border-top:1px solid var(--line);transform:translateY(-3px)}
 .stats{display:grid;gap:14px;margin:14px 0 8px}
-@media (min-width:860px){.stats{grid-template-columns:repeat(3,1fr)}}
-.stat{border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;background:var(--soft);display:flex;flex-direction:column}
-.stat .k{font:600 11px/1.35 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
-.stat .v{font:400 30px/1.12 var(--serif);margin:10px 0 4px;color:var(--ink);letter-spacing:-.01em}
-.stat .v small{font:13px/1.3 var(--sans);color:var(--ink3);letter-spacing:0}
-.stat .f{font:italic 14px/1.5 var(--serif);color:var(--ink);border-left:2px solid var(--ink3);padding:2px 0 2px 10px;margin:10px 0 12px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+.stat{border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;background:var(--surface);display:flex;flex-direction:column}
+.stat .k{font:600 13px/1.35 var(--mono);color:var(--ink2)}
+.stat .v{font:600 24px/1.12 var(--serif);margin:10px 0 4px;color:var(--ink);}
+.stat .v small{font:13px/1.3 var(--sans);color:var(--ink3);}
+.stat .f{font: 13px/1.5 var(--serif);color:var(--ink);border-left:2px solid var(--ink3);padding:2px 0 2px 10px;margin:10px 0 12px}
 .stat .f sub,.stat .f sup,.math sub,.math sup{font-size:.72em}
-.stat p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0 0 8px}
+.stat p{font-size:13px;line-height:1.5;color:var(--ink2);margin:0 0 8px}
 .stat p b{color:var(--ink);font-weight:600}
-.stat .as{font-size:12.5px;color:var(--ink3);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
-.stat .as a{color:var(--ink2);font-family:var(--mono);font-size:11.5px}
-.mini{display:grid;gap:4px;margin:8px 0 2px;font-size:13.5px}
+.stat .as{font-size:13px;color:var(--ink3);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.stat .as a{color:var(--ink2);font-family:var(--mono);font-size:13px}
+.mini{display:grid;gap:4px;margin:8px 0 2px;font-size:13px}
 .mini>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px dotted var(--line);padding-bottom:3px}
-.mini>div>span:last-child{font:12.5px var(--mono);color:var(--ink);text-align:right;white-space:nowrap}
+.mini>div>span:last-child{font:13px var(--mono);color:var(--ink);text-align:right;white-space:nowrap}
 .mini i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
-.mini .hd{border:0;color:var(--ink3);font-size:11.5px}
-.mini .hd>span:last-child{color:var(--ink3);font-family:var(--sans);font-size:11.5px}
+.mini .hd{border:0;color:var(--ink3);font-size:13px}
+.mini .hd>span:last-child{color:var(--ink3);font-family:var(--sans);font-size:13px}
 .vd{display:grid;grid-template-columns:auto 1fr 44px;gap:6px 10px;align-items:center;font-size:13px;margin:8px 0 4px}
 .vd .b{height:10px;border-radius:0 4px 4px 0;background:var(--ink)}
 .vd .bt{background:var(--line);border-radius:0 4px 4px 0}
-.vd .pv{font:12.5px var(--mono);text-align:right}
-.stat.wide{grid-column:1/-1}
+.vd .pv{font:13px var(--mono);text-align:right}
+.stat.wide{grid-column:span 2}
+@media (max-width:900px){.stat.wide{grid-column:auto}}
 .stat,.stats,.eqrow>*{min-width:0}
 .stat .f,.eqrow .math{overflow-wrap:anywhere}
 .eqrow .math{overflow-x:auto}
-@media (max-width:520px){.mini>div>span:last-child{white-space:normal}.stat .v{font-size:26px}}
+@media (max-width:520px){.mini>div>span:last-child{white-space:normal}.stat .v{font-size:24px}}
 /* equations */
-.math{font:italic 19px/1.55 var(--serif);color:var(--ink)}
+.math{font: 18px/1.55 var(--serif);color:var(--ink)}
 .math .up{font-style:normal}
 .eqs{margin:22px 0 0;border-bottom:1px solid var(--line)}
 .eqrow{display:grid;grid-template-columns:40px 1fr;gap:6px 22px;border-top:1px solid var(--line);padding:18px 0}
 @media (min-width:860px){.eqrow{grid-template-columns:40px minmax(0,1.15fr) minmax(0,1fr)}}
-.eqrow .n{font:600 12px/2.4 var(--mono);color:var(--ink3)}
+.eqrow .n{font:600 13px/2.4 var(--mono);color:var(--ink3)}
 .eqrow .lab{font:600 13px var(--sans);display:block;margin-bottom:4px;font-style:normal}
-.eqrow p{font-size:14px;color:var(--ink2);margin:0 0 6px;line-height:1.55}
+.eqrow p{font-size:13px;color:var(--ink2);margin:0 0 6px;line-height:1.55}
 @media (max-width:859px){.eqrow p{grid-column:2}}
 table.params td:nth-child(2),table.params td:nth-child(4){text-align:left;color:var(--ink2)}
 table.params th:nth-child(2),table.params th:nth-child(4){text-align:left}
-table.params td:first-child{font:italic 15px var(--serif);white-space:nowrap}
+table.params td:first-child{font: 16px var(--serif);white-space:nowrap}
 table.params td:nth-child(3){white-space:nowrap}
 table.params td:last-child,table.params th:last-child{text-align:left;color:var(--ink2)}
 .ov{text-decoration:overline;text-decoration-thickness:1px;text-underline-offset:0}
@@ -190,11 +191,11 @@ table.params td:last-child,table.params th:last-child{text-align:left;color:var(
 ol.assume{counter-reset:a;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
 ol.assume>li{counter-increment:a;border:1px solid var(--line);border-radius:14px;padding:16px 18px 6px 58px;position:relative}
 ol.assume>li::before{content:counter(a,decimal-leading-zero);position:absolute;left:18px;top:16px;font:600 13px/1.3 var(--mono);color:var(--ink3)}
-ol.assume h4{font:600 15px/1.35 var(--sans);margin:0 0 6px}
-ol.assume p{font-size:14.5px;color:var(--ink2)}
+ol.assume h4{font:600 16px/1.35 var(--sans);margin:0 0 6px}
+ol.assume p{font-size:13px;color:var(--ink2)}
 ol.assume .test{font-size:13px;color:var(--ink3)}
 ol.assume .test a{color:var(--ink2)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px;margin:12px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:13px;margin:12px 0}
 .kv dt{color:var(--ink2)}.kv dd{margin:0}
 footer{border-top:1px solid var(--line);margin-top:64px;padding:28px 0 56px;font-size:13px;color:var(--ink3)}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
@@ -239,7 +240,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     </div>
     <p class="note">Rounded to whole seats by largest remainder. "Other" is two or more races, American Indian, Pacific Islander and unknown. The bar under each class shows the share of women.</p>
   </div>
-  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stath">By the numbers</div>
   <div class="stats" id="st1"></div>
 </section>
 
@@ -259,7 +260,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div class="card"><h3>Qualifiers per seat</h3><p class="sub" id="ratiosub">Median school; below 1 the lottery stops binding</p><svg id="ratio" viewBox="0 0 320 200"></svg></div>
     <div class="card"><h3>Schools where the lottery binds</h3><p class="sub" id="bindsub"></p><svg id="binds" viewBox="0 0 320 200"></svg></div>
   </div>
-  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stath">By the numbers</div>
   <div class="stats" id="st2"></div>
 </section>
 
@@ -274,7 +275,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <p class="sub" id="clearsub"></p>
     <svg id="clear" viewBox="0 0 960 150"></svg>
   </div>
-  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stath">By the numbers</div>
   <div class="stats" id="st3"></div>
 </section>
 
@@ -286,10 +287,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div class="toolbar"><div class="legend" id="tlegend"></div>
       <div class="seg" role="group" aria-label="Group by"><button data-v="race" aria-pressed="true">By race</button><button data-v="sex">By sex</button></div></div>
     <svg id="tail" viewBox="0 0 960 380" role="img" aria-label="National share scoring at or above each SAT score"></svg>
-    <p id="tailnote" style="margin:14px 0 0;font-size:15px"></p>
+    <p id="tailnote" style="margin:14px 0 0"></p>
     <p class="note">College Board 2025 test-takers. Skew-normal distributions fitted to each group's mean, spread and share at 1400+, and to the falloff from 1400 to 1500 and 1550 in Kane (2026). Applicant pools differ from test-takers; the simulation shifts these distributions to each school's pool (assumption 04).</p>
   </div>
-  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stath">By the numbers</div>
   <div class="stats" id="st4"></div>
 </section>
 
@@ -305,14 +306,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div class="legend"><span><i class="ring"></i>Actual</span><span><i class="dot" id="dlegdot"></i>Merit-first</span></div>
     <svg id="dumb" viewBox="0 0 960 420" role="img" aria-label="Actual and simulated shares by school"></svg>
   </div>
-  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stath">By the numbers</div>
   <div class="stats" id="st5"></div>
 </section>
 
 <section id="stress">
   <span class="sec-n">06 — STRESS-TEST THE ASSUMPTIONS</span>
   <h2>Change any assumption</h2>
-  <p class="prose">The results rest on assumptions about data nobody publishes, chiefly the race mix and score distribution of each school's applicants. Every control below changes the model behind <em>every chart on this page</em>. The main specification is the default, section 07 writes the model out as equations, and section 08 explains each assumption in detail.</p>
+  <p class="prose">The results rest on assumptions about data nobody publishes, chiefly the race mix and score distribution of each school's applicants. Every control below changes the model behind <em>every chart on this page</em>. The main specification is the default, and section 07 explains each assumption in detail.</p>
   <div class="card">
     <div class="controls" id="controls">
       <div class="ctl"><h4>Applicant race mix <a href="#a2" class="muted">(02)</a></h4>
@@ -350,7 +351,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <svg id="spec" viewBox="0 0 960 430" role="img" aria-label="Specification curve"></svg>
     <p class="note">Every combination of the four discrete choices (3 applicant mixes × 2 offset settings × 2 distribution shapes × 3 tail models = 36 specifications), at the current threshold and with the current γ, tilt and fill settings. The dots below the chart mark which choices each specification uses; the ringed specification is the one selected above. Tail models only differ above 1460.</p>
   </div>
-  <div class="stath">By the numbers · live at the current settings</div>
+  <div class="stath">By the numbers</div>
   <div class="stats" id="st6"></div>
 
   <div class="card">
@@ -365,37 +366,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 </section>
 
-<section id="model">
-  <span class="sec-n">07 — THE MODEL, FORMALLY</span>
-  <h2>Six equations</h2>
-  <p class="prose">Everything on this page comes from the six equations below, evaluated for every school j, race r and sex s. Values in <strong>bold</strong> are the ones currently in use and change with the controls above. The code is a few hundred lines of plain JavaScript (<a href="engine.js">engine.js</a>) and matches the original Python implementation to within 0.001 percentage points.</p>
-  <div class="eqs">
-    <div class="eqrow"><span class="n">(1)</span>
-      <div class="math"><span class="lab">Applicants</span>n<sub>jrs</sub> = N<sub>j</sub> · m<sub>jr</sub> · w<sub>js</sub></div>
-      <p>N<sub>j</sub> is the school's domestic applicant count (IPEDS). The race mix m<sub>jr</sub> is not published, so it is <em>assumed</em> to equal the entering class (<a href="#a2">08.02</a>). The sex split w<sub>js</sub> is IPEDS applicants by sex.</p></div>
-    <div class="eqrow"><span class="n">(2)</span>
-      <div class="math"><span class="lab">Scores</span>S ∣ j,r,s ~ SN(ξ<sub>rs</sub> + c<sub>j</sub> + δ<sub>r</sub>, ω<sub>rs</sub>, α<sub>rs</sub>)</div>
-      <p>A national skew-normal for each race × sex (location ξ, scale ω, skewness α, fitted to College Board 2025), shifted by a school constant c<sub>j</sub> and a race offset δ<sub>r</sub>. Current offsets: δ<sub>Asian</sub> = <b id="eqdA"></b>, δ<sub>Black</sub> = <b id="eqdB"></b>, δ<sub>Hispanic</sub> = <b id="eqdH"></b>, δ<sub>White</sub> = 0 (<a href="#a4">08.04</a>).</p></div>
-    <div class="eqrow"><span class="n">(3)</span>
-      <div class="math"><span class="lab">Pool strength pins c<sub>j</sub></span>Σ<sub>rs</sub> (n<sub>jrs</sub>/N<sub>j</sub>)(μ<sub>rs</sub> + c<sub>j</sub> + δ<sub>r</sub>) = ½(p25<sub>j</sub> + p75<sub>j</sub>) − γ(1 − K<sub>j</sub>/N<sub>j</sub>)</div>
-      <p>The applicant mean equals the enrolled SAT midpoint less a penalty that grows with the rejection rate. γ = <b id="eqg"></b> gives an Ivy-Plus applicant mean of <b id="eqgm"></b> (target 1374, Chetty, Deming &amp; Friedman). One equation, one unknown c<sub>j</sub> per school (<a href="#a3">08.03</a>).</p></div>
-    <div class="eqrow"><span class="n">(4)</span>
-      <div class="math"><span class="lab">Qualifiers</span>Q<sub>jrs</sub>(T) = n<sub>jrs</sub> · <span class="ov">F</span><sub>jrs</sub>(1460) · <span class="up">min</span>{1, <span class="ov">F</span><sup>nat</sup><sub>rs</sub>(T) / <span class="ov">F</span><sup>nat</sup><sub>rs</sub>(1460)}</div>
-      <p><span class="ov">F</span> is the survival function, Pr(S ≥ T). Up to 1460, Q = n · <span class="ov">F</span><sub>jrs</sub>(T) from (2). Above it, the pool at 1460 is thinned at the national conditional rate Pr(S ≥ T ∣ S ≥ 1460), which assumes the decision to apply is flat in score above 1460 (<a href="#a6">08.06</a>). T = <b id="eqT"></b>.</p></div>
-    <div class="eqrow"><span class="n">(5)</span>
-      <div class="math"><span class="lab">Admits</span>E[A<sub>jrs</sub>] = K<sub>j</sub> · Q<sub>jrs</sub> / Q<sub>j</sub> &nbsp;<span class="up">if</span>&nbsp; Q<sub>j</sub> ≥ K<sub>j</sub></div>
-      <p>A uniform lottery among qualifiers makes the expected class exactly proportional to the qualifier pool. If Q<sub>j</sub> &lt; K<sub>j</sub>, all qualifiers are admitted and the bar is lowered until the class fills (or the rest is drawn by lottery) (<a href="#a1">08.01</a>).</p></div>
-    <div class="eqrow"><span class="n">(6)</span>
-      <div class="math"><span class="lab">Aggregate</span>s<sub>r</sub> = Σ<sub>j</sub> Σ<sub>s</sub> E[A<sub>jrs</sub>] / Σ<sub>j</sub> K<sub>j</sub></div>
-      <p>Group shares across schools are admit-weighted, so a school with 3,000 seats counts three times as much as one with 1,000. The same weights are used for the actual class.</p></div>
-  </div>
-  <h3 style="margin-top:34px">Every parameter</h3>
-  <p class="sub">Calibrated parameters were chosen to hit the targets in the “Pinned by” column and nothing else; the validation tests in section 06 use data the calibration never saw.</p>
-  <div style="overflow-x:auto"><table class="data params" id="ptable"></table></div>
-</section>
-
 <section id="assumptions">
-  <span class="sec-n">08 — ASSUMPTIONS, IN DETAIL</span>
+  <span class="sec-n">07 — ASSUMPTIONS, IN DETAIL</span>
   <h2>What the model assumes, and how to break it</h2>
   <p class="prose">The simulation needs two things that elite universities do not publish: how many applicants of each race apply, and how their scores are distributed. Here is every assumption, where it comes from, and how it can be tested above.</p>
   <ol class="assume">
