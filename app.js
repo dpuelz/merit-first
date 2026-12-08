@@ -375,7 +375,7 @@
       const y = top + i * rh + rh / 2, sel = String(r.school.unitid) === S.scope;
       const grp = el("g", { style: { cursor: "pointer" } }, svg);
       el("rect", { x: 0, y: y - rh / 2, width: 960, height: rh, rx: 6, style: { fill: sel ? "var(--soft)" : "transparent" } }, grp);
-      el("text", { x: 4, y: y + 4, class: "ink", style: { fontWeight: sel ? 700 : 400, fontSize: "13px" }, text: `${r.school.rank}. ${r.school.short}` }, grp);
+      el("text", { x: 4, y: y + 4, class: "ink", style: { fontWeight: sel ? 700 : 400, fontSize: "13px" }, text: r.school.short }, grp);
       const xa = X(r.act[g]), xs = X(r.sim[g]);
       el("line", { x1: xa, x2: xs, y1: y, y2: y, style: { stroke: "var(--ink3)", strokeWidth: 2 } }, grp);
       el("circle", { cx: xa, cy: y, r: 6, style: { fill: "var(--surface)", stroke: "var(--ink)", strokeWidth: 2 } }, grp);
@@ -485,8 +485,9 @@
   }
   function wire() {
     const sel = $("scope");
-    sel.innerHTML = `<option value="ivy">Ivy-Plus (12)</option><option value="top">Top 100 (${VALID.length})</option><optgroup label="One school">` +
-      VALID.slice().sort((a, b) => a.rank - b.rank || a.short.localeCompare(b.short)).map(s => `<option value="${s.unitid}">${s.rank}. ${s.short}</option>`).join("") + "</optgroup>";
+    const opts = list => list.slice().sort((a, b) => a.short.localeCompare(b.short)).map(s => `<option value="${s.unitid}">${s.short}</option>`).join("");
+    sel.innerHTML = `<option value="ivy">All Ivy-Plus (12)</option><option value="top">All top 100 (${VALID.length})</option>` +
+      `<optgroup label="Ivy-Plus">${opts(IVY)}</optgroup><optgroup label="Rest of the top 100">${opts(VALID.filter(s => !s.ivyplus))}</optgroup>`;
     sel.addEventListener("change", () => setScope(sel.value));
     let raf = 0;
     $("T").addEventListener("input", e => { const v = +e.target.value; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setT(v)); });
