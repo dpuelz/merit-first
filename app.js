@@ -82,11 +82,19 @@
     for (const g of G5) {
       const d = a.sim[g] - a.act[g];
       box.insertAdjacentHTML("beforeend", `<div class="tile"><div class="lab"><i style="background:${col(g)}"></i>${g}</div>
-        <div class="big">${pct(a.sim[g])}</div><div class="was">actual ${pct(a.act[g])} <span class="delta">${pts(d)} pts</span></div></div>`);
+        <div class="big">${pct(a.sim[g])}</div><div class="was">actual ${pct(a.act[g])} <span class="delta">${pts(d)} pts</span></div>
+        <div class="cnt">${people(a.K * d, true)} offers a year</div></div>`);
     }
     $("tilesnote").textContent = `${scopeLabel()} · merit-first at SAT ${S.T} (ACT ${act(S.T)}) vs actual entering class · ` +
       (a.n > 1 ? `lottery binds at ${a.binds} of ${a.n} schools · median ${a.medRatio.toFixed(1)} qualifiers per seat`
         : (a.binds ? `lottery binds: ${a.ratio.toFixed(1)} qualifiers per seat` : `qualifiers fill ${Math.round(100 * a.ratio)}% of seats; the rest go to the next-highest scorers`));
+  }
+
+  // whole students, rounded to the nearest 10 above 100
+  function people(x, signed) {
+    const r = Math.abs(x) >= 100 ? Math.round(x / 10) * 10 : Math.round(x);
+    const s = Math.abs(r).toLocaleString("en-US");
+    return signed ? (r > 0 ? "+" + s : r < 0 ? "−" + s : "±0") : s;
   }
 
   // ---------- 1. waffles ----------
@@ -143,7 +151,7 @@
       el("text", { x: x0 - 8, y: Y(v) + 4, "text-anchor": "end", text: Math.round(100 * v) + "%" }, svg);
     }
     for (let t = 1300; t <= 1590; t += 50) el("text", { x: X(t), y: y1 + 22, "text-anchor": "middle", text: t }, svg);
-    for (const t of [1460, 1500]) el("text", { x: X(t), y: y1 + 38, "text-anchor": "middle", class: "muted", style: { fontSize: "11px" }, text: t === 1460 ? "UATX bar" : "UATX top scholarship" }, svg);
+    for (const t of [1460]) el("text", { x: X(t), y: y1 + 38, "text-anchor": "middle", class: "muted", style: { fontSize: "11px" }, text: t === 1460 ? "1460 bar" : "1500" }, svg);
     el("line", { x1: X(1460), x2: X(1460), y1: y1, y2: y1 + 6, style: { stroke: "var(--ink3)" } }, svg);
     el("line", { x1: X(1500), x2: X(1500), y1: y1, y2: y1 + 6, style: { stroke: "var(--ink3)" } }, svg);
     // actual column
@@ -490,10 +498,16 @@
       return s + (r.K / W) ** 2 * v;
     }, 0));
     const d = tvd(a.sim, a.act), anyBind = rows.some(r => r.binds);
-    $("st1").innerHTML = card({ k: "Seats that change hands", v: `${Math.round(100 * d)} <small>of every 100</small>`,
-      f: "½ Σ<sub>g</sub> | s<sub>g</sub><sup>merit</sup> − s<sub>g</sub><sup>actual</sup> |",
-      why: "The fewest students who would have to be swapped between groups to turn the actual class into the merit-first class.",
+    const turned = G.reduce((t, g) => t + Math.max(0, a.cnt.qual[g] - a.cnt.adm[g]), 0);
+    const sch = a.n > 1 ? `the ${a.n} schools'` : `${scopeLabel(true)}'s`;
+    $("st1").innerHTML = card({ k: "Students who gain or miss out, per year", v: `${people(W * d)} <small>offers change groups</small>`,
+      body: mini(G.map(g => [g, g, people(W * (a.sim[g] - a.act[g]), true)]), [`of ${people(W)} domestic offers`, "change"]),
+      why: `Offers each group receives today but would lose under the rule (minus), and where those seats go (plus), out of ${sch} domestic offers a year. The counts are net, so at least this many students are displaced. Strong students hold several offers, so these count offers, not unique people.`,
       as: `${aref(2)}, applicants have the race mix of the entering class.` }) +
+      card({ k: "Qualified but turned away", v: anyBind ? `${people(turned)} <small>applications a year</small>` : `0 <small>every qualifier is admitted</small>`,
+        body: anyBind ? mini(G.map(g => [g, g, people(Math.max(0, a.cnt.qual[g] - a.cnt.adm[g]))]), [`cleared SAT ${S.T}, lost the lottery`, ""]) : "",
+        why: anyBind ? `Applications that cleared the bar but drew a losing number, so a 1600 counts the same as a ${S.T}. Students apply to several of these schools, so this counts applications, not unique people. Raising the bar shrinks this list.` : "At this threshold there are fewer qualifiers than seats, so nobody who clears the bar is turned away.",
+        as: `${aref(1)} and ${aref(3)}.` }) +
       card({ k: "Lottery noise", body: anyBind ? mini(G.map(g => [g, g, `±${(100 * sd(g)).toFixed(2)} pts`])) : `<div class="v">0 <small>no lottery at this threshold</small></div>`,
         f: "SD(s<sub>g</sub>) = √[ p(1−p)/K · (Q−K)/(Q−1) ], per school, admit-weighted",
         why: "The class shown is an average over lotteries. A single lottery typically lands within this distance of it, far less than the change itself.",

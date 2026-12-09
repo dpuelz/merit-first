@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merit First · Simulating test-score admission at America's top universities</title>
-<meta name="description" content="An interactive simulation of the University of Austin's merit-first admissions rule (SAT 1460 and a lottery among qualifiers) applied to the applicant pools of the Ivy-Plus and top-100 national universities.">
+<meta name="description" content="An interactive simulation of a merit-first admissions rule (SAT 1460 and a lottery among qualifiers) applied to the applicant pools of the Ivy-Plus and top-100 national universities.">
 <meta property="og:title" content="Merit First">
 <meta property="og:description" content="What would admission by test score alone do at America's most selective universities? An interactive simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23191919'/><circle cx='11' cy='11' r='4' fill='%23338ced'/><circle cx='21' cy='11' r='4' fill='%23e76624'/><circle cx='11' cy='21' r='4' fill='%2300a888'/><circle cx='21' cy='21' r='4' fill='%23d28e05'/></svg>">
 <style>
 :root{
@@ -16,8 +18,8 @@
   --Asian:#257de0;--White:#f47230;--Hispanic:#00b894;--Black:#f2a600;--Other:#ee7fac;--Women:#6a4ce2;
   --accent:#191919;
   --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --serif:var(--sans);
-  --mono:var(--sans);
+  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root{
   color-scheme:dark;
@@ -28,24 +30,24 @@
 }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:76px}
-body{font-variant-numeric:tabular-nums;margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans)}
+body{font-variant-numeric:tabular-nums;margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 var(--sans)}
 a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ink3)}
 a:hover{text-decoration-color:var(--ink)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 .prose{max-width:680px}
 p{margin:0 0 14px}
-strong{font-weight:600}
+strong{font-weight:500}
 sub{font-size:.7em}
 
 /* sticky control bar */
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
   backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:22px;height:60px}
-.brand{font:600 16px/1 var(--sans);white-space:nowrap;text-decoration:none}
+.brand{font:400 19px/1 var(--serif);white-space:nowrap;text-decoration:none}
 .brand span{color:var(--ink3);font-weight:400}
 .tctl{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .tctl label{font-size:13px;color:var(--ink2);white-space:nowrap}
-.tval{font:600 16px/1 var(--mono);min-width:118px;white-space:nowrap}
+.tval{font:400 15px/1 var(--mono);min-width:118px;white-space:nowrap}
 .tval small{font-weight:400;color:var(--ink3);font-size:13px}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;min-width:80px;height:24px;margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:var(--line)}
@@ -62,17 +64,17 @@ select{font:13px var(--sans);color:var(--ink);background:var(--soft);border:1px 
 
 /* hero */
 header.hero{padding:72px 0 28px}
-.kicker{font:600 13px/1 var(--sans);color:var(--ink2)}
-h1{font:600 clamp(36px,5.5vw,52px)/1.08 var(--sans);letter-spacing:-.02em;margin:18px 0 18px}
+.kicker{font:400 13px/1 var(--mono);color:var(--ink2)}
+h1{font:300 clamp(42px,7vw,72px)/1.02 var(--serif);letter-spacing:-.02em;margin:18px 0 18px}
 .lede{font-size:18px;line-height:1.55;color:var(--ink2);max-width:720px;margin:0}
-.lede strong{color:var(--ink);font-weight:600}
+.lede strong{color:var(--ink);font-weight:400}
 .byline{margin-top:22px;font-size:13px;color:var(--ink3)}
 
 /* sections */
 section{padding:56px 0 8px}
-h2{font:600 clamp(24px,3vw,28px)/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 14px}
-.sec-n{font:600 13px/1 var(--mono);color:var(--ink3);display:block;margin-bottom:14px}
-h3{font:600 16px/1.3 var(--sans);margin:0 0 4px}
+h2{font:300 clamp(28px,4vw,38px)/1.15 var(--serif);letter-spacing:-.01em;margin:0 0 14px}
+.sec-n{font:400 12px/1 var(--mono);color:var(--ink3);display:block;margin-bottom:14px}
+h3{font:500 15px/1.3 var(--sans);margin:0 0 4px}
 .sub{font-size:13px;color:var(--ink2);margin:0 0 12px}
 .card{border:1px solid var(--line);border-radius:16px;padding:22px 22px 16px;background:var(--surface);margin:22px 0}
 .row{display:grid;gap:18px}
@@ -95,9 +97,10 @@ h3{font:600 16px/1.3 var(--sans);margin:0 0 4px}
 .tile{background:var(--surface);padding:18px 18px 16px}
 .tile .lab{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:7px}
 .tile .lab i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.tile .big{font:600 24px/1.1 var(--serif);margin:8px 0 2px;}
+.tile .big{font:300 34px/1.1 var(--serif);margin:8px 0 2px}
+.tile .cnt{font:400 12px/1.4 var(--mono);color:var(--ink2);margin-top:3px}
 .tile .was{font-size:13px;color:var(--ink3)}
-.tile .delta{font:600 13px/1 var(--mono);margin-left:4px}
+.tile .delta{font:400 12px/1 var(--mono);margin-left:4px}
 
 /* waffles */
 .waffles{display:grid;gap:26px}
@@ -116,7 +119,7 @@ svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linej
 /* tooltip */
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;
   padding:9px 11px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.14);opacity:0;transition:opacity .12s;min-width:150px;max-width:280px}
-#tip b{font-weight:600}
+#tip b{font-weight:500}
 #tip .tr{display:flex;justify-content:space-between;gap:16px}
 #tip .tr i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 #tip .tr span:last-child{font-family:var(--mono);font-size:13px}
@@ -124,46 +127,46 @@ svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linej
 /* controls */
 .controls{display:grid;gap:18px 28px}
 @media (min-width:860px){.controls{grid-template-columns:1fr 1fr}}
-.ctl h4{font:600 13px/1.3 var(--sans);margin:0 0 3px}
+.ctl h4{font:500 13px/1.3 var(--sans);margin:0 0 3px}
 .ctl p{font-size:13px;color:var(--ink2);margin:0 0 8px;line-height:1.5}
 .slider{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
-.slider output{font:600 13px var(--mono);color:var(--ink);text-align:right}
+.slider output{font:400 12.5px var(--mono);color:var(--ink);text-align:right}
 .btn{font:400 13px/1 var(--sans);padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--ink3)}
 .yours{display:grid;gap:10px;margin-top:6px}
 
 table.data{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-table.data th{font-weight:600;text-align:right;color:var(--ink2);font-size:13px;padding:8px 8px;border-bottom:1px solid var(--line)}
+table.data th{font-weight:500;text-align:right;color:var(--ink2);font-size:13px;padding:8px 8px;border-bottom:1px solid var(--line)}
 table.data td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
 table.data th:first-child,table.data td:first-child{text-align:left}
 details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
 
 
 /* live statistics strips */
-.stath{display:flex;align-items:baseline;gap:10px;margin:30px 0 0;font:600 13px/1 var(--mono);color:var(--ink3)}
+.stath{display:flex;align-items:baseline;gap:10px;margin:30px 0 0;font:400 12px/1 var(--mono);color:var(--ink3)}
 .stath:after{content:"";flex:1;border-top:1px solid var(--line);transform:translateY(-3px)}
 .stats{display:grid;gap:14px;margin:14px 0 8px}
 .stats{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
 .stat{border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;background:var(--surface);display:flex;flex-direction:column}
-.stat .k{font:600 13px/1.35 var(--mono);color:var(--ink2)}
-.stat .v{font:600 24px/1.12 var(--serif);margin:10px 0 4px;color:var(--ink);}
-.stat .v small{font:13px/1.3 var(--sans);color:var(--ink3);}
+.stat .k{font:500 14px/1.35 var(--sans);color:var(--ink)}
+.stat .v{font:300 30px/1.12 var(--serif);margin:10px 0 4px;color:var(--ink)}
+.stat .v small{font:400 13px/1.3 var(--sans);color:var(--ink3);}
 .stat .f{font: 13px/1.5 var(--serif);color:var(--ink);border-left:2px solid var(--ink3);padding:2px 0 2px 10px;margin:10px 0 12px}
 .stat .f sub,.stat .f sup,.math sub,.math sup{font-size:.72em}
-.stat p{font-size:13px;line-height:1.5;color:var(--ink2);margin:0 0 8px}
-.stat p b{color:var(--ink);font-weight:600}
+.stat p{font-size:13.5px;font-weight:400;line-height:1.5;color:var(--ink2);margin:0 0 8px}
+.stat p b{color:var(--ink);font-weight:500}
 .stat .as{font-size:13px;color:var(--ink3);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
-.stat .as a{color:var(--ink2);font-family:var(--mono);font-size:13px}
+.stat .as a{color:var(--ink2)}
 .mini{display:grid;gap:4px;margin:8px 0 2px;font-size:13px}
 .mini>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px dotted var(--line);padding-bottom:3px}
-.mini>div>span:last-child{font:13px var(--mono);color:var(--ink);text-align:right;white-space:nowrap}
+.mini>div>span:last-child{font:400 12.5px var(--mono);color:var(--ink);text-align:right;white-space:nowrap}
 .mini i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
 .mini .hd{border:0;color:var(--ink3);font-size:13px}
 .mini .hd>span:last-child{color:var(--ink3);font-family:var(--sans);font-size:13px}
 .vd{display:grid;grid-template-columns:auto 1fr 44px;gap:6px 10px;align-items:center;font-size:13px;margin:8px 0 4px}
 .vd .b{height:10px;border-radius:0 4px 4px 0;background:var(--ink)}
 .vd .bt{background:var(--line);border-radius:0 4px 4px 0}
-.vd .pv{font:13px var(--mono);text-align:right}
+.vd .pv{font:400 12.5px var(--mono);text-align:right}
 .stat.wide{grid-column:span 2}
 @media (max-width:900px){.stat.wide{grid-column:auto}}
 .stat,.stats,.eqrow>*{min-width:0}
@@ -190,8 +193,8 @@ table.params td:last-child,table.params th:last-child{text-align:left;color:var(
 /* assumptions */
 ol.assume{counter-reset:a;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
 ol.assume>li{counter-increment:a;border:1px solid var(--line);border-radius:14px;padding:16px 18px 6px 58px;position:relative}
-ol.assume>li::before{content:counter(a,decimal-leading-zero);position:absolute;left:18px;top:16px;font:600 13px/1.3 var(--mono);color:var(--ink3)}
-ol.assume h4{font:600 16px/1.35 var(--sans);margin:0 0 6px}
+ol.assume>li::before{content:counter(a,decimal-leading-zero);position:absolute;left:18px;top:16px;font:400 12px/1.3 var(--mono);color:var(--ink3)}
+ol.assume h4{font:500 15px/1.35 var(--sans);margin:0 0 6px}
 ol.assume p{font-size:13px;color:var(--ink2)}
 ol.assume .test{font-size:13px;color:var(--ink3)}
 ol.assume .test a{color:var(--ink2)}
@@ -219,9 +222,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <main class="wrap" id="top">
 
 <header class="hero">
-  <div class="kicker">University of Austin · An interactive simulation</div>
+  <div class="kicker">An interactive simulation</div>
   <h1>Merit First</h1>
-  <p class="lede">The University of Austin admits <strong>every applicant who scores 1460 or higher on the SAT</strong>, with no essays and no holistic review. What would that rule do at universities with far more qualified applicants than seats? We apply it to the actual applicant pools of America's most selective universities, filling seats <strong>by lottery among everyone who clears the bar</strong>.</p>
+  <p class="lede">Suppose a university admitted <strong>every applicant who scores 1460 or higher on the SAT</strong>, with no essays and no holistic review. What would that rule do at universities with far more qualified applicants than seats? We apply it to the actual applicant pools of America's most selective universities, filling seats <strong>by lottery among everyone who clears the bar</strong>.</p>
   <p class="byline">David Puelz (University of Austin) and Claude (Anthropic) · December 2026 · Every number on this page is computed live in your browser.</p>
 
   <div class="tiles" id="tiles" aria-live="polite"></div>
@@ -247,7 +250,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section id="threshold">
   <span class="sec-n">02 — RAISING THE BAR</span>
   <h2>What happens as the threshold rises</h2>
-  <p class="prose">The rule's one dial is the threshold. UATX uses 1460 for automatic admission and awards its largest scholarships at 1500. At the Ivy-Plus schools the lottery binds at every threshold shown here: even at 1570, qualifiers outnumber seats. So raising the bar changes the class only by changing <em>who qualifies</em>, and the upper tail of the score distribution differs sharply across groups. Drag across the chart to set the threshold.</p>
+  <p class="prose">The rule's one dial is the threshold. The University of Austin (UATX) admits this way: 1460 is its bar for automatic admission, and its largest scholarships start at 1500. At the Ivy-Plus schools the lottery binds at every threshold shown here: even at 1570, qualifiers outnumber seats. So raising the bar changes the class only by changing <em>who qualifies</em>, and the upper tail of the score distribution differs sharply across groups. Drag across the chart to set the threshold.</p>
   <div class="card">
     <div class="toolbar"><div class="legend" id="slegend"></div>
       <div class="seg" role="group" aria-label="Chart view"><button data-v="area" aria-pressed="true">Composition</button><button data-v="lines">Each group</button><button data-v="table">Table</button></div></div>
@@ -372,7 +375,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <p class="prose">The simulation needs two things that elite universities do not publish: how many applicants of each race apply, and how their scores are distributed. Here is every assumption, where it comes from, and how it can be tested above.</p>
   <ol class="assume">
     <li id="a1"><h4>The rule: threshold, then lottery</h4>
-      <p>For each school we take its actual domestic applicants N and admits K (IPEDS, fall 2024; international applicants are excluded because UATX requires U.S. citizenship or permanent residence and no score distribution exists for them). Everyone scoring at least T qualifies. If qualifiers Q outnumber seats K, admits are a uniform lottery among qualifiers, so the expected class mirrors the qualifier pool. If not, every qualifier is admitted and the remaining seats go to the next-highest scorers, which is the same as lowering the bar until the class is full. UATX itself does not run a lottery; it is the natural extension for an oversubscribed school that wants no further screening. Lottery noise is under one percentage point for groups of meaningful size at the Ivy-Plus schools.</p>
+      <p>For each school we take its actual domestic applicants N and admits K (IPEDS, fall 2024; international applicants are excluded because no score distribution exists for them). Everyone scoring at least T qualifies. If qualifiers Q outnumber seats K, admits are a uniform lottery among qualifiers, so the expected class mirrors the qualifier pool. If not, every qualifier is admitted and the remaining seats go to the next-highest scorers, which is the same as lowering the bar until the class is full. A school that admits everyone over the bar needs no lottery; the lottery is the natural extension for an oversubscribed school that wants no further screening. Lottery noise is under one percentage point for groups of meaningful size at the Ivy-Plus schools.</p>
       <p class="test">Test it: <a href="#stress">“When qualifiers are fewer than seats.”</a></p></li>
     <li id="a2"><h4>Applicants have the race mix of the entering class</h4>
       <p>Outside Harvard, UNC and a handful of publics, no elite school reports applicants by race; the federal ACTS collection that would have was halted. The main specification assumes each school's domestic applicants have the race mix of its domestic entering class (IPEDS EF). At Harvard, where both are known from <em>SFFA</em>, applicant and admit shares differ by at most four points per group, and running the model on Harvard's actual applicant counts gives the same pattern (Asian 26% → 46%, Black 15% → 3%). Two alternatives: the Common App mix of <em>applications</em> to members in the school's admit-rate band (2023–24 season), which counts applications rather than applicants and is the only assumption that materially narrows the Black decline; and the Ivy-Plus applicant mix in Chetty, Deming & Friedman (2023), which applies to the twelve Ivy-Plus schools only.</p>
@@ -406,7 +409,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </main>
 
 <footer><div class="wrap">
-  <span>Merit First · David Puelz &amp; Claude · University of Austin, 2026</span>
+  <span>Merit First · David Puelz &amp; Claude · 2026</span>
   <span><a href="https://www.davidpuelz.com">davidpuelz.com</a></span>
 </div></footer>
 
